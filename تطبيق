@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مفتاح سكربت MM2 • ماهر</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0d1017;
+      color: #f3f6fc;
+      padding: 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: #161b26;
+      border: 1px solid #263042;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+    h1 { margin: 0 0 8px; font-size: 20px; color: #fff; }
+    p { margin: 0 0 16px; font-size: 14px; color: #b8c2d6; line-height: 1.6; }
+    .btn {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+      margin-bottom: 10px;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+    }
+    .btn-tiktok {
+      background: #fe2c55;
+      color: #fff;
+    }
+    .btn-complete {
+      background: #2563eb;
+      color: #fff;
+    }
+    .btn-reveal {
+      background: #f59e0b;
+      color: #111;
+      display: none;
+    }
+    .btn-copy {
+      background: #10b981;
+      color: #fff;
+      margin-top: 10px;
+    }
+    .key-box {
+      display: none;
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #0f141e;
+      border: 1px dashed #38bdf8;
+      text-align: center;
+    }
+    .key-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 16px;
+      font-weight: 700;
+      color: #34d399;
+      word-break: break-all;
+      margin-bottom: 8px;
+    }
+    .timer {
+      font-size: 12px;
+      color: #fbbf24;
+    }
+    .status {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #93c5fd;
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>بوابة مفتاح MM2 • ماهر</h1>
+    <p>للحصول على المفتاح (صالح لمدة 10 دقائق)، افتح قناة ماهر على التيك توك وتابعها، ثم اضغط إتمام المهمة.</p>
+
+    <a
+      class="btn btn-tiktok"
+      href="https://www.tiktok.com/@mala19868"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      فتح قناة ماهر على التيك توك
+    </a>
+
+    <button id="completeTaskBtn" class="btn btn-complete" type="button">
+      لقد تابعت وأكملت المهمة
+    </button>
+
+    <button id="revealKeyBtn" class="btn btn-reveal" type="button">
+      أظهر المفتاح
+    </button>
+
+    <div id="keyBox" class="key-box">
+      <div id="keyValue" class="key-code"></div>
+      <div id="timerText" class="timer">ينتهي خلال: 10:00</div>
+      <button id="copyKeyBtn" class="btn btn-copy" type="button">نسخ المفتاح</button>
+    </div>
+
+    <div id="status" class="status"></div>
+  </div>
+
+  <script>
+    // يجب أن يطابق SECRET_SALT الموجود في سكربت روبلوكس
+    const SECRET_SALT = "MAHER_MM2_SECRET_2026";
+    const WINDOW_SECONDS = 600; // 10 دقائق
+
+    const completeTaskBtn = document.getElementById("completeTaskBtn");
+    const revealKeyBtn = document.getElementById("revealKeyBtn");
+    const keyBox = document.getElementById("keyBox");
+    const keyValue = document.getElementById("keyValue");
+    const timerText = document.getElementById("timerText");
+    const copyKeyBtn = document.getElementById("copyKeyBtn");
+    const statusEl = document.getElementById("status");
+
+    let countdownInterval = null;
+
+    function generateTenMinKey(windowIndex) {
+      const raw = `${SECRET_SALT}:${windowIndex}`;
+      let h1 = 0x811c9dc5;
+      let h2 = 0x01000193;
+      for (let i = 0; i < raw.length; i++) {
+        const c = raw.charCodeAt(i);
+        h1 ^= c;
+        h1 = Math.imul(h1, 0x01000193) >>> 0;
+        h2 = (Math.imul(h2, 31) + c + i) >>> 0;
+      }
+      const part1 = h1.toString(16).toUpperCase().padStart(8, "0");
+      const part2 = h2.toString(16).toUpperCase().padStart(8, "0");
+      return `MAHER-10M-${part1.slice(0, 4)}-${part2.slice(0, 4)}`;
+    }
+
+    function updateCountdown() {
+      const nowSec = Math.floor(Date.now() / 1000);
+      const currentWindow = Math.floor(nowSec / WINDOW_SECONDS);
+      const remaining = WINDOW_SECONDS - (nowSec % WINDOW_SECONDS);
+
+      const mins = Math.floor(remaining / 60);
+      const secs = remaining % 60;
+      timerText.textContent = `مدة صلاحية المفتاح المتبقية: ${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+
+      if (keyBox.style.display === "block") {
+        keyValue.textContent = generateTenMinKey(currentWindow);
+      }
+    }
+
+    completeTaskBtn.addEventListener("click", () => {
+      revealKeyBtn.style.display = "block";
+      statusEl.textContent = "تم تأكيد إتمام المهمة. اضغط زر (أظهر المفتاح) الآن.";
+    });
+
+    revealKeyBtn.addEventListener("click", () => {
+      const nowSec = Math.floor(Date.now() / 1000);
+      const currentWindow = Math.floor(nowSec / WINDOW_SECONDS);
+      keyValue.textContent = generateTenMinKey(currentWindow);
+      keyBox.style.display = "block";
+      updateCountdown();
+      if (!countdownInterval) {
+        countdownInterval = setInterval(updateCountdown, 1000);
+      }
+      statusEl.textContent = "تم توليد مفتاح صالح لمدة 10 دقائق. انسخه وأدخله في السكربت.";
+    });
+
+    copyKeyBtn.addEventListener("click", async () => {
+      const text = keyValue.textContent.trim();
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        statusEl.textContent = "تم نسخ المفتاح! ارجع إلى روبلوكس والصقه.";
+      } catch {
+        statusEl.textContent = "انسخ المفتاح يدوياً من المربع أعلاه.";
+      }
+    });
+  </script>
+</body>
+</html>
